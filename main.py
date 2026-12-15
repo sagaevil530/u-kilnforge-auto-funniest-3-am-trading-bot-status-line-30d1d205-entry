@@ -20,10 +20,13 @@ def main() -> None:
     assert 1 <= len(line) <= 140, f"status line is {len(line)} characters"
     assert line.strip(), "status line must not be only whitespace"
     assert "\n" not in line, "status line must be a single line"
+    assert len(line.encode("utf-8")) <= 140, "status line exceeds 140 bytes"
 
     os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as handle:
-        handle.write(line)
+    # Write bytes directly so no platform newline translation can
+    # smuggle a second line into the graded file.
+    with open("/output/entry.txt", "wb") as handle:
+        handle.write(line.encode("utf-8"))
 
 
 if __name__ == "__main__":
